@@ -1209,3 +1209,8 @@ header nav button,
   color: #0b1315;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
 }
+/* Fix: Inactive tab hamesha hide rahe/ player ke uper tab par click karne par tab ka saman niche aa raha tha aur palyer uper usko sahi karne ke liye ye dala gya hai */
+.tab-view:not(.active),
+#playerTab:not(.active) {
+  display: none !important;
+}
