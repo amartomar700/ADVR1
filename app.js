@@ -1933,7 +1933,53 @@ window.toggleBlockUser = async (targetEmail, status) => {
   showToast(`User ${targetEmail} set to ${status}`);
   loadAdminData();
 };
+function setPlayerMode(mode) {
+  state.activeMode = mode;
+  document.querySelectorAll("#adMode4Bar .ad-mode-pill").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === mode);
+  });
 
+  if (typeof toggleEbookUI === "function") {
+    toggleEbookUI(mode === "ebook");
+  }
+
+  const infoBanner = document.getElementById("radioInfoBanner");
+
+  if (mode === "radio") {
+    hardStopMusic();
+    const targetRad = state.radioIndex >= 0 ? state.radioIndex : 0;
+    playRadioAtIndex(targetRad);
+    return;
+  }
+
+  hardStopRadio();
+  state.isRadioMode = false;
+  syncPlayerModeControls(false);
+  if (infoBanner) infoBanner.style.display = "none";
+
+  if (mode === "podcast") {
+    document.getElementById("playerTitle").textContent = "Podcast Mode";
+    document.getElementById("playerArtist").textContent = "Select a Podcast from Tracks";
+    showToast("Podcast mode active");
+    return;
+  }
+
+  if (mode === "ebook") {
+    hardStopMusic();
+    setPlayingState(false);
+    if (typeof renderEbookList === "function") renderEbookList();
+    showToast("E-Book mode active");
+    return;
+  }
+
+  if (state.songs.length) {
+    playSongAtIndex(state.lastSongIndex >= 0 ? state.lastSongIndex : 0);
+  } else {
+    document.getElementById("playerTitle").textContent = "Select a Track";
+    document.getElementById("playerArtist").textContent = "AD Music Library";
+    setPlayingState(false);
+  }
+}
 /* ==================== EVENT BINDINGS & TIMERS ==================== */
 function bindEvents() {
   document.getElementById("authSubmitBtn").onclick = handleAuth;
@@ -1941,9 +1987,7 @@ function bindEvents() {
   document.querySelectorAll(".nav-tab").forEach(btn => {
     btn.onclick = () => switchTab(btn.dataset.tab);
   });
-document.querySelectorAll("#adMode4Bar .ad-mode-pill").forEach(btn => {
-    btn.onclick = () => setPlayerMode(btn.dataset.mode);
-  });
+
   document.querySelectorAll(".sub-tab").forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
