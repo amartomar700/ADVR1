@@ -4754,3 +4754,45 @@ function startVisualizerLoop() {
   if (document.readyState !== "loading") applyDefaultVol();
   setTimeout(applyDefaultVol, 300);
 })();
+/* ==================== FIX: TAB SWITCHING & 4-WAY MODE BUTTONS ==================== */
+document.addEventListener("click", e => {
+  // 1. Top 5 Tabs fix (Player, Tracks, EQ, Settings, Radio)
+  const navBtn = e.target.closest(".nav-tab");
+  if (navBtn && navBtn.dataset.tab) {
+    const targetId = navBtn.dataset.tab;
+    ["playerTab", "tracksTab", "eqTab", "settingsTab", "radioTab"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("active", id === targetId);
+    });
+  }
+
+  // 2. 4-Way Mode Swap Buttons fix (MUSIC, RADIO, PODCAST, E-BOOK)
+  const modeBtn = e.target.closest("#adMode4Bar .ad-mode-pill");
+  if (modeBtn && modeBtn.dataset.mode) {
+    const m = modeBtn.dataset.mode;
+    if (typeof setPlayerMode === "function") {
+      setPlayerMode(m);
+    } else {
+      document.querySelectorAll("#adMode4Bar .ad-mode-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.mode === m);
+      });
+      if (m === "radio") {
+        hardStopMusic();
+        playRadioAtIndex(state.radioIndex >= 0 ? state.radioIndex : 0);
+      } else {
+        hardStopRadio();
+        state.isRadioMode = false;
+        syncPlayerModeControls(false);
+        if (typeof toggleEbookUI === "function") toggleEbookUI(m === "ebook");
+        if (m === "ebook" && typeof renderEbookList === "function") {
+          renderEbookList();
+        } else if (m === "music" && state.songs.length) {
+          playSongAtIndex(state.lastSongIndex >= 0 ? state.lastSongIndex : 0);
+        } else if (m === "podcast") {
+          document.getElementById("playerTitle").textContent = "Podcast Mode";
+          document.getElementById("playerArtist").textContent = "Select a Podcast from Tracks";
+        }
+      }
+    }
+  }
+});
