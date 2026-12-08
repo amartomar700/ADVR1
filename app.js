@@ -99,6 +99,7 @@ const state = {
   currentIndex: -1,
   lastSongIndex: 0,
   isRadioMode: false,
+  activeMode: "music", // "music" | "radio" | "podcast" | "ebook"
   radioIndex: -1,
   radioSkipCount: 0,
   hiddenRadios: new Set(JSON.parse(localStorage.getItem("admusic_hidden_radios") || "[]")),
@@ -1982,30 +1983,9 @@ function bindEvents() {
     }
   };
 
-  const reactorToggle = document.getElementById("modeReactorToggle");
-  if (reactorToggle) {
-    reactorToggle.onchange = () => {
-      if (reactorToggle.checked) {
-        hardStopMusic();
-        const targetRad = state.radioIndex >= 0 ? state.radioIndex : 0;
-        playRadioAtIndex(targetRad);
-      } else {
-        hardStopRadio();
-        state.isRadioMode = false;
-        syncPlayerModeControls(false);
-        const infoBanner = document.getElementById("radioInfoBanner");
-        if (infoBanner) infoBanner.style.display = "none";
-        if (state.songs.length) {
-          playSongAtIndex(state.lastSongIndex >= 0 ? state.lastSongIndex : 0);
-        } else {
-          syncModeSwitchUI(false);
-          document.getElementById("playerTitle").textContent = "Select a Track";
-          document.getElementById("playerArtist").textContent = "AD Music Library";
-          setPlayingState(false);
-        }
-      }
-    };
-  }
+ document.querySelectorAll("#adMode4Bar .ad-mode-pill").forEach(btn => {
+    btn.onclick = () => setPlayerMode(btn.dataset.mode);
+  });
 
   document.getElementById("playPauseBtn").onclick = () => {
     if (state.isRadioMode) {
