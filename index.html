@@ -55,24 +55,11 @@
     </header>
 
     <!-- ==================== 1. PLAYER TAB (ZERO-SCROLL 100dvh) ==================== -->
-    <main id="playerTab" class="tab-view active player-view">
-      <div class="ad-mode-switch-bar">
-        <span class="ad-mode-lbl active" id="modeLblMusic">MUSIC</span>
-        <label class="ad-reactor-switch" title="Left: Music Player | Right: Live FM Radio">
-          <input type="checkbox" id="modeReactorToggle" class="ad-reactor-input" />
-          <div class="ad-reactor-casing">
-            <div class="ad-reactor-track">
-              <div class="ad-plasma-beam"></div>
-            </div>
-            <div class="ad-reactor-slider">
-              <div class="ad-slider-vents"></div>
-              <div class="ad-reactor-core">
-                <div class="ad-core-inner"></div>
-              </div>
-            </div>
-          </div>
-        </label>
-        <span class="ad-mode-lbl" id="modeLblRadio">RADIO</span>
+   <div class="ad-mode-4bar" id="adMode4Bar">
+        <button type="button" class="ad-mode-pill active" data-mode="music">MUSIC</button>
+        <button type="button" class="ad-mode-pill" data-mode="radio">RADIO</button>
+        <button type="button" class="ad-mode-pill" data-mode="podcast">PODCAST</button>
+        <button type="button" class="ad-mode-pill" data-mode="ebook">E-BOOK</button>
       </div>
 
       <!-- Center Cover Art -->
