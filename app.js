@@ -1941,7 +1941,9 @@ function bindEvents() {
   document.querySelectorAll(".nav-tab").forEach(btn => {
     btn.onclick = () => switchTab(btn.dataset.tab);
   });
-
+document.querySelectorAll("#adMode4Bar .ad-mode-pill").forEach(btn => {
+    btn.onclick = () => setPlayerMode(btn.dataset.mode);
+  });
   document.querySelectorAll(".sub-tab").forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll(".sub-tab").forEach(b => b.classList.remove("active"));
