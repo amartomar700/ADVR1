@@ -4796,3 +4796,35 @@ document.addEventListener("click", e => {
     }
   }
 });
+/* ==================== FORCE FIX: SINGLE ACTIVE TAB ONLY ==================== */
+function forceShowSingleTab(targetId) {
+  const allTabs = ["playerTab", "tracksTab", "eqTab", "settingsTab", "radioTab"];
+  document.querySelectorAll(".nav-tab").forEach(b => {
+    b.classList.toggle("active", b.dataset.tab === targetId);
+  });
+  allTabs.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (id === targetId) {
+      el.classList.add("active");
+      el.style.setProperty("display", "flex", "important");
+    } else {
+      el.classList.remove("active");
+      el.style.setProperty("display", "none", "important");
+    }
+  });
+}
+
+// Purane switchTab ko override karein
+switchTab = forceShowSingleTab;
+
+// Har top tab click par force-switch chalayein
+document.addEventListener("click", e => {
+  const navBtn = e.target.closest(".nav-tab");
+  if (navBtn && navBtn.dataset.tab) {
+    forceShowSingleTab(navBtn.dataset.tab);
+  }
+});
+
+// Page load par sirf Player tab dikhe
+forceShowSingleTab("playerTab");
