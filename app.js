@@ -2109,26 +2109,22 @@ function bindEvents() {
     document.getElementById("volumeDrawer").classList.toggle("hidden");
   };
 
-  document.getElementById("volSlider").oninput = e => {
-    const val = Number(e.target.value);
-    document.getElementById("volVal").textContent = val + "%";
-    if (state.isRadioMode) {
-      radioAudio.volume = val / 100;
-      return;
-    }
-    initAudioGraph();
-    const boost = Number(document.getElementById("boostSlider").value);
-    gainNode.gain.value = (val / 100) * (boost / 100);
-  };
+const slider = document.getElementById('volumeSlider');
+// Assuming 'gainNode' aapka Web Audio ka GainNode hai
 
-  document.getElementById("boostSlider").oninput = e => {
-    if (state.isRadioMode) return;
-    initAudioGraph();
-    const boost = Number(e.target.value);
-    const vol = Number(document.getElementById("volSlider").value);
-    document.getElementById("boostVal").textContent = boost + "%";
-    gainNode.gain.value = (vol / 100) * (boost / 100);
-  };
+slider.addEventListener('input', (e) => {
+  const value = parseInt(e.target.value);
+  
+  if (value <= 100) {
+    // 0 se 100: Normal volume (0.0 to 1.0)
+    gainNode.gain.value = value / 100;
+  } else {
+    // 101 se 200: Boost multiplier (1.0 to 2.0)
+    const boostPercent = (value - 100) / 100;
+    gainNode.gain.value = 1.0 + (boostPercent * 1.0);
+  }
+});
+
 
   const seekSlider = document.getElementById("seekSlider");
   seekSlider.oninput = () => {
