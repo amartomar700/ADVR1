@@ -185,17 +185,7 @@ html, body {
   stroke: #f43f5e;
 }
 
-/* Volume + Auto-Boost Drawer */
-.volume-drawer {
-  width: 100%;
-  background: rgba(0, 0, 0, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 14px;
-  padding: 8px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+
 
 .vol-line {
   display: flex;
@@ -204,10 +194,31 @@ html, body {
   font-size: 12px;
 }
 
-.vol-line input[type="range"] { flex: 1; accent-color: var(--accent); }
-.boost-line { display: none; }
-.boost-line.unlocked { display: flex; }
-.boost-tag { color: #facc15; font-weight: 700; }
+.volume-slider {
+  appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  outline: none;
+  background: linear-gradient(
+    to right, 
+    #00ff66 0%, 
+    #00ff66 50%,     /* 0 to 100 Green */
+    #ffcc00 75%,     /* 101 to 150 Warm */
+    #ff3300 100%     /* 151 to 200 Red */
+  );
+}
+
+/* Thumb ko thoda highlight karne ke liye */
+.volume-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  cursor: pointer;
+}
+
 
 /* Seek Bar */
 .seek-area { width: 100%; }
