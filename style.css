@@ -1220,3 +1220,9 @@ header nav button,
   color: #0b1315;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
 }
+.autodj-dot-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 36px;
+  height:—
