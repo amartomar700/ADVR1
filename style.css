@@ -1224,12 +1224,19 @@ header nav button,
   position: relative;
 }
 
+.artwork-box {
+  position: relative;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
 .auto-dj-btn {
   position: absolute;
-  top: 12px;
-  right: 12px;
+  top: 24px;     /* MUSIC/RADIO bar ke neeche lane ke liye */
+  right: 16px;
   z-index: 20;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border-radius: 999px;
   background: rgba(10, 18, 28, 0.78);
   border: 1px solid rgba(34, 211, 238, 0.55);
@@ -1237,10 +1244,4 @@ header nav button,
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-}
-
-.auto-dj-btn.is-on {
-  background: rgba(16, 185, 129, 0.22);
-  border-color: #34d399;
-  color: #a7f3d0;
 }
