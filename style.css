@@ -1220,7 +1220,10 @@ header nav button,
   color: #0b1315;
   box-shadow: 0 0 12px rgba(245, 158, 11, 0.55);
 }
-/* Star ki jagah Auto DJ button */
+.player-wrapper {
+  position: relative;
+}
+
 .auto-dj-btn {
   position: absolute;
   top: 12px;
@@ -1233,12 +1236,10 @@ header nav button,
   color: #67e8f9;
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.4px;
-  backdrop-filter: blur(8px);
   cursor: pointer;
 }
 
-.auto-dj-btn.active {
+.auto-dj-btn.is-on {
   background: rgba(16, 185, 129, 0.22);
   border-color: #34d399;
   color: #a7f3d0;
