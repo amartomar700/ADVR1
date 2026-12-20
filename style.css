@@ -1233,7 +1233,7 @@ header nav button,
 
 .auto-dj-btn {
   position: absolute;
-  top: 24px;     /* MUSIC/RADIO bar ke neeche lane ke liye */
+  bottom: 12px;     /* MUSIC/RADIO bar ke neeche lane ke liye */
   right: 16px;
   z-index: 20;
   padding: 6px 14px;
