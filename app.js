@@ -2296,10 +2296,23 @@ slider.addEventListener('input', (e) => {
 
 function playNextTrack() {
   if (state.isRadioMode) {
-    playRadioAtIndex(state.radioIndex + 1);
+    playRadioAtIndex((state.radioIndex + 1) % getVisibleRadios().length);
     return;
   }
   if (!state.songs.length) return;
+
+  const offlineSongs = state.songs.filter(s => state.offlineIds.has(s.id));
+  
+  if (state.manualOfflineIds?.size > 0 && offlineSongs.length > 0) {
+    const nextSong = state.shuffle
+      ? offlineSongs[Math.floor(Math.random() * offlineSongs.length)]
+      : (offlineSongs[(offlineSongs.findIndex(s => state.currentIndex >= 0 && s.id === state.songs[state.currentIndex]?.id) + 1) % offlineSongs.length] || offlineSongs[0]);
+    
+    const actualIdx = state.songs.findIndex(s => s.id === nextSong.id);
+    playSongAtIndex(actualIdx >= 0 ? actualIdx : 0);
+    return;
+  }
+
   const next = state.shuffle
     ? Math.floor(Math.random() * state.songs.length)
     : (state.currentIndex + 1) % state.songs.length;
