@@ -2296,22 +2296,38 @@ slider.addEventListener('input', (e) => {
 
 function playNextTrack() {
   if (state.isRadioMode) {
-    playRadioAtIndex((state.radioIndex + 1) % getVisibleRadios().length);
+    const radios = getVisibleRadios();
+    if (!radios.length) return;
+    playRadioAtIndex((state.radioIndex + 1) % radios.length);
     return;
   }
   if (!state.songs.length) return;
 
-  const offlineSongs = state.songs.filter(s => state.offlineIds.has(s.id));
-  
-  if (state.manualOfflineIds?.size > 0 && offlineSongs.length > 0) {
+  const isOfflineKey = (s) =>
+    state.offlineIds?.has(s.id) ||
+    state.manualOfflineIds?.has(s.id) ||
+    state.blobCache?.has(s.id);
+
+  const offlineSongs = state.songs.filter(isOfflineKey);
+
+  if (offlineSongs.length > 0) {
+    const curId = state.songs[state.currentIndex]?.id;
+    const curPos = offlineSongs.findIndex((s) => s.id === curId);
     const nextSong = state.shuffle
       ? offlineSongs[Math.floor(Math.random() * offlineSongs.length)]
-      : (offlineSongs[(offlineSongs.findIndex(s => state.currentIndex >= 0 && s.id === state.songs[state.currentIndex]?.id) + 1) % offlineSongs.length] || offlineSongs[0]);
-    
-    const actualIdx = state.songs.findIndex(s => s.id === nextSong.id);
+      : offlineSongs[(curPos + 1) % offlineSongs.length];
+
+    const actualIdx = state.songs.findIndex((s) => s.id === nextSong.id);
     playSongAtIndex(actualIdx >= 0 ? actualIdx : 0);
     return;
   }
+
+  const next = state.shuffle
+    ? Math.floor(Math.random() * state.songs.length)
+    : (state.currentIndex + 1) % state.songs.length;
+  playSongAtIndex(next);
+}
+
 
   const next = state.shuffle
     ? Math.floor(Math.random() * state.songs.length)
