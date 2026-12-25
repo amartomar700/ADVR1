@@ -1350,40 +1350,103 @@ function cleanAlbumName(raw) {
   return shortName.length > 24 ? shortName.slice(0, 22) + "…" : shortName;
 }
 
-function renderLibrary() {
-  const container = document.getElementById("tracksListContainer");
-  if (!container) return;
-  const query = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
-  const backBar = document.getElementById("albumBackBar");
-  container.innerHTML = "";
+if (state.activeMode === "podcast") {
+    const episodes = podcastState.items || [];
+    const getPodAlbum = ep => cleanAlbumName(ep.album || ep.durationLabel || "Podcasts");
 
-  // Podcast mode view inside Tracks Tab
-  if (state.activeMode === "podcast") {
-    backBar?.classList.add("hidden");
-    const list = (podcastState.items || []).filter(ep =>
-      !query || String(ep.title || "").toLowerCase().includes(query)
-    );
-    if (!list.length) {
-      container.innerHTML = `<div class="muted" style="padding:14px;">No podcast episodes loaded yet.</div>`;
+    // 1) Albums sub-tab -> Folders/Series cards
+    if (state.subTab === "albums" && !state.selectedAlbum && !query) {
+      backBar?.classList.add("hidden");
+      const albumMap = new Map();
+      episodes.forEach((ep, idx) => {
+        const alb = getPodAlbum(ep);
+        if (!albumMap.has(alb)) albumMap.set(alb, []);
+        albumMap.get(alb).push({ ep, idx });
+      });
+
+      if (!albumMap.size) {
+        container.innerHTML = `<div class="muted" style="padding:14px;">No podcast folders loaded yet.</div>`;
+        return;
+      }
+
+      const activePodAlbum =
+        podcastState.currentIndex >= 0 && episodes[podcastState.currentIndex]
+          ? getPodAlbum(episodes[podcastState.currentIndex])
+          : null;
+
+      albumMap.forEach((entries, albumName) => {
+        const isAlbumPlaying = activePodAlbum === albumName;
+        const row = document.createElement("div");
+        row.className = "album-item" + (isAlbumPlaying ? " album-glowing" : "");
+        row.innerHTML = `
+          <div class="item-info">
+            <div class="item-title">📁 ${albumName}</div>
+            <div class="item-sub">${entries.length} episodes</div>
+          </div>
+          <div class="item-actions">
+            <button type="button" class="mini-btn play-alb-btn">${isAlbumPlaying && state.isPlaying ? "❚❚" : "▶"}</button>
+          </div>
+        `;
+        row.querySelector(".item-info").onclick = () => {
+          state.selectedAlbum = albumName;
+          renderLibrary();
+        };
+        row.querySelector(".play-alb-btn").onclick = e => {
+          e.stopPropagation();
+          playPodcastAtIndex(entries[0].idx);
+          switchTab("playerTab");
+        };
+        container.appendChild(row);
+      });
       return;
     }
-    list.forEach((ep, idx) => {
+
+    // 2) Inside a selected Podcast folder -> Back bar
+    if (state.subTab === "albums" && state.selectedAlbum) {
+      backBar?.classList.remove("hidden");
+      const t = document.getElementById("activeAlbumTitle");
+      if (t) t.textContent = state.selectedAlbum;
+    } else {
+      backBar?.classList.add("hidden");
+    }
+
+    // 3) Episodes list (All Tracks / Search / Selected Folder)
+    const filtered = episodes
+      .map((ep, idx) => ({ ep, idx }))
+      .filter(({ ep }) => {
+        const alb = getPodAlbum(ep);
+        if (state.subTab === "albums" && state.selectedAlbum && alb !== state.selectedAlbum) return false;
+        if (!query) return true;
+        return (
+          String(ep.title || "").toLowerCase().includes(query) ||
+          alb.toLowerCase().includes(query)
+        );
+      });
+
+    if (!filtered.length) {
+      container.innerHTML = `<div class="muted" style="padding:14px;">No podcast episodes found.</div>`;
+      return;
+    }
+
+    filtered.forEach(({ ep, idx }) => {
       const isCurrent = podcastState.currentIndex === idx;
       const row = document.createElement("div");
       row.className = "track-item" + (isCurrent ? " now-active" : "");
       row.innerHTML = `
         <div class="item-info">
           <div class="item-title">${ep.title}</div>
-          <div class="item-sub">${ep.artist || "AD Podcast"} • ${ep.durationLabel || "Episode"}</div>
+          <div class="item-sub">${ep.artist || "AD Podcast"} • ${getPodAlbum(ep)}</div>
         </div>
         <button type="button" class="mini-btn">${isCurrent && state.isPlaying ? "❚❚" : "▶"}</button>
       `;
-      row.onclick = () => { playPodcastAtIndex(idx); switchTab("playerTab"); };
+      row.onclick = () => {
+        playPodcastAtIndex(idx);
+        switchTab("playerTab");
+      };
       container.appendChild(row);
     });
     return;
   }
-
   const currentSong = !state.isRadioMode && state.currentIndex >= 0 ? state.songs[state.currentIndex] : null;
   const activeAlbumName = currentSong ? cleanAlbumName(currentSong.album) : null;
 
