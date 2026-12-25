@@ -1115,19 +1115,8 @@ function setPlayingState(playing) {
 }
 
 /* ==================== PODCAST MODULE (DRIVE FOLDER SYNC) ==================== */
-function togglePodcastUI(show) {
-  let panel = document.getElementById("podcastShelfPanel");
-  if (!panel && show) {
-    const playerTab = document.getElementById("playerTab");
-    if (!playerTab) return;
-    panel = document.createElement("div");
-    panel.id = "podcastShelfPanel";
-    panel.style.cssText = "width:100%;max-width:420px;margin:10px auto;padding:10px;border-radius:14px;background:rgba(15,23,42,0.9);border:1px solid rgba(20,184,166,0.3);box-sizing:border-box;";
-    panel.innerHTML = `<div style="font-size:12px;color:#14b8a6;font-weight:700;margin-bottom:6px;">Podcast Episodes</div><div id="podcastEpisodesList" style="display:flex;flex-direction:column;gap:6px;max-height:170px;overflow-y:auto;"></div>`;
-    const transport = playerTab.querySelector(".transport-row");
-    playerTab.insertBefore(panel, transport || null);
-  }
-  if (panel) panel.classList.toggle("hidden", !show);
+function togglePodcastUI(_show) {
+  document.getElementById("podcastShelfPanel")?.remove();
 }
 
 async function fetchPodcastsFromDrive(folderId = PODCAST_FOLDER_ID) {
