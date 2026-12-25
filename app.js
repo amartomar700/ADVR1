@@ -1523,21 +1523,28 @@ function setPlayerMode(mode) {
   const infoBanner = document.getElementById("radioInfoBanner");
 
   if (mode === "radio") {
+    togglePodcastUI(false);
     hardStopMusic();
     playRadioAtIndex(state.radioIndex >= 0 ? state.radioIndex : 0);
     return;
   }
+
   hardStopRadio();
   state.isRadioMode = false;
   syncPlayerModeControls(false);
   if (infoBanner) infoBanner.style.display = "none";
 
   if (mode === "podcast") {
+    hardStopMusic();
+    setPlayingState(false);
+    togglePodcastUI(true);
     document.getElementById("playerTitle").textContent = "Podcast Mode";
-    document.getElementById("playerArtist").textContent = "Select a Podcast from Tracks";
-    showToast("Podcast mode active");
+    document.getElementById("playerArtist").textContent = "Loading folder episodes...";
+    fetchPodcastsFromDrive(PODCAST_FOLDER_ID);
     return;
   }
+
+  togglePodcastUI(false);
   if (mode === "ebook") {
     hardStopMusic();
     setPlayingState(false);
